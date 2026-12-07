@@ -22,7 +22,7 @@ impl From<char> for TokenKind {
 /// Piece of initial text.
 #[derive(Debug)]
 pub(crate) struct Token<'a> {
-    /// Bite start of the token in initial text
+    /// Byte offset of the token start in the initial text.
     pub(crate) start: usize,
     pub(crate) text: &'a str,
     pub(crate) kind: TokenKind,
@@ -44,7 +44,7 @@ pub(crate) fn tokenize(text: &str) -> Vec<Token<'_>> {
             .next_if(|&(_, next)| TokenKind::from(next) == kind)
             .is_some()
         {}
-        // Кусок кончается там, где начинается следующий символ, или в конце текста.
+        // The piece ends where the next char starts, or at the end of the text.
         let end = chars.peek().map_or(text.len(), |&(at, _)| at);
         tokens.push(Token {
             start,
@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn emoji_is_a_gap() {
-        // 👋 — 4 байта, не буква.
+        // 👋 is 4 bytes and not a letter.
         assert_eq!(
             parts("hi👋ok"),
             vec![
