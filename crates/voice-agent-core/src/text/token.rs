@@ -1,17 +1,17 @@
-//! Text tokens module.
+//! Splitting text into words and the gaps between them.
 
-/// Text token kind
+/// What a token is made of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TokenKind {
-    /// Alphanumeric
+    /// Letters and digits.
     Word,
-    /// Punctuation and etc.
+    /// Spaces, punctuation, emoji and everything else.
     Gap,
 }
 
 impl From<char> for TokenKind {
-    fn from(value: char) -> Self {
-        if value.is_alphanumeric() {
+    fn from(ch: char) -> Self {
+        if ch.is_alphanumeric() {
             TokenKind::Word
         } else {
             TokenKind::Gap
@@ -19,22 +19,23 @@ impl From<char> for TokenKind {
     }
 }
 
-/// Piece of initial text.
+/// A piece of the input text: a run of chars of one kind.
 #[derive(Debug)]
 pub(crate) struct Token<'a> {
-    /// Byte offset of the token start in the initial text.
+    /// Byte offset of the token in the input text.
     pub(crate) start: usize,
     pub(crate) text: &'a str,
     pub(crate) kind: TokenKind,
 }
 
+/// Lowercase and «ё» → «е», so spellings compare equal.
 pub(crate) fn normalize(text: &str) -> String {
     text.to_lowercase().replace('ё', "е")
 }
 
-/// Slice the text from word to word
+/// Splits the text into alternating word and gap tokens.
 ///
-/// If we add up all the text we will get full initial text.
+/// Joining all token texts gives back the input exactly.
 pub(crate) fn tokenize(text: &str) -> Vec<Token<'_>> {
     let mut tokens = Vec::new();
     let mut chars = text.char_indices().peekable();

@@ -14,6 +14,11 @@ fn matcher() -> Matcher {
         entry("Kubernetes", &["кубернетис", "кубер"]),
         entry("Docker", &["докер"]),
         entry("Java", &["джава"]),
+        entry("Jav", &["джав"]),
+        entry("GitHub", &["гит хаб"]),
+        entry("pool", &["пул"]),
+        entry("pull request", &["пул реквест"]),
+        entry("Docker", &["docker"]),
     ])
 }
 
@@ -61,4 +66,64 @@ fn keeps_punctuation() {
 #[test]
 fn empty_text_stays_empty() {
     assert_eq!(matcher().apply(""), "");
+}
+
+#[test]
+fn replaces_phrase() {
+    assert_eq!(matcher().apply("открой гит хаб"), "открой GitHub");
+}
+
+#[test]
+fn phrase_allows_several_spaces() {
+    assert_eq!(matcher().apply("открой гит   хаб"), "открой GitHub");
+}
+
+#[test]
+fn phrase_allows_ending_on_last_word() {
+    assert_eq!(matcher().apply("в гит хабе"), "в GitHub");
+}
+
+#[test]
+fn phrase_rejects_ending_on_inner_word() {
+    assert_eq!(matcher().apply("гите хаб"), "гите хаб");
+}
+
+#[test]
+fn phrase_rejects_punctuation_between_words() {
+    assert_eq!(matcher().apply("гит, хаб"), "гит, хаб");
+}
+
+#[test]
+fn more_words_win() {
+    assert_eq!(matcher().apply("сделай пул реквест"), "сделай pull request");
+    assert_eq!(matcher().apply("сделай пул"), "сделай pool");
+}
+
+#[test]
+fn longer_variant_wins_on_equal_words() {
+    // «джаве» fits both «джав» + «е» and «джава» without «а» + «е».
+    assert_eq!(matcher().apply("на джаве"), "на Java");
+}
+
+#[test]
+fn latin_spelling_of_term_is_kept() {
+    assert_eq!(matcher().apply("docker и DOCKER"), "docker и DOCKER");
+}
+
+#[test]
+fn replaces_every_occurrence() {
+    assert_eq!(matcher().apply("докер, докер"), "Docker, Docker");
+}
+
+#[test]
+fn replaces_phrase_in_the_middle() {
+    assert_eq!(
+        matcher().apply("залей в гит хаб и запусти кубер"),
+        "залей в GitHub и запусти Kubernetes"
+    );
+}
+
+#[test]
+fn phrase_does_not_eat_next_word() {
+    assert_eq!(matcher().apply("пул реквест готов"), "pull request готов");
 }
