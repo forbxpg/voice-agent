@@ -1,6 +1,8 @@
 //! A dictionary entry: the canonical term and how speech recognition spells it.
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
     /// How the term must be written, e.g. «Kubernetes».
     pub term: String,
