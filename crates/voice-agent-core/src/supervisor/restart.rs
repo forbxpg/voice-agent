@@ -25,6 +25,7 @@ pub enum AfterCrash {
 }
 
 /// Recent crashes, judged against a [`RestartPolicy`].
+#[derive(Debug)]
 pub struct CrashHistory {
     policy: RestartPolicy,
     crashes: VecDeque<Instant>,

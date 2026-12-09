@@ -8,6 +8,8 @@ use crate::hotkey::combination::Combination;
 use crate::hotkey::config::HotkeyFsmConfig;
 use crate::hotkey::enums::HotkeyTapMode;
 
+pub const MIN_HOLDING_THRESHOLD_MS: u64 = 50;
+
 /// What the user can change about the dictation hotkey.
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
@@ -35,11 +37,15 @@ impl Default for HotkeySettings {
 
 impl HotkeySettings {
     /// Builds the state machine config; `release_supported` comes from the OS layer.
+    ///
+    /// A threshold below [`MIN_HOLDING_THRESHOLD_MS`] is raised to it.
     pub fn fsm_config(&self, release_supported: bool) -> HotkeyFsmConfig {
         HotkeyFsmConfig {
             mode: self.mode,
             release_supported,
-            holding_threshold: Duration::from_millis(self.holding_threshold_ms),
+            holding_threshold: Duration::from_millis(
+                self.holding_threshold_ms.max(MIN_HOLDING_THRESHOLD_MS),
+            ),
         }
     }
 }

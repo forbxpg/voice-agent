@@ -8,7 +8,9 @@ use std::{
     thread,
     time::Duration,
 };
-use voice_agent_proto::{PROTOCOL_VERSION, WorkerEvent, WorkerRequest, read_frame, write_frame};
+use voice_agent_proto::{
+    FrameError, PROTOCOL_VERSION, WorkerEvent, WorkerRequest, read_frame, write_frame,
+};
 
 /// What went wrong with the worker process.
 #[derive(Debug, thiserror::Error)]
@@ -30,9 +32,13 @@ pub enum ProcessError {
 
     #[error("the worker did not start with Hello, got {0:?}")]
     NoHello(Box<WorkerEvent>),
+
+    #[error("the worker wrote something that is not a frame")]
+    Garbled(#[source] FrameError),
 }
 
 /// One running worker process and the pipes to it.
+#[derive(Debug)]
 pub struct WorkerProcess {
     // The descriptor of the running process.
     // With this we can wait and kill the process.
@@ -41,8 +47,7 @@ pub struct WorkerProcess {
     // With buffer we got only one system call per frame.
     stdin: BufWriter<ChildStdin>,
 
-    // The channel to receive events from the worker.
-    events: Receiver<WorkerEvent>,
+    events: Receiver<Result<WorkerEvent, FrameError>>,
 }
 
 impl WorkerProcess {
@@ -59,8 +64,14 @@ impl WorkerProcess {
         let mut stdout = child_process.stdout.take().expect("stdout is piped");
         let (sender, events) = mpsc::channel();
         thread::spawn(move || {
-            while let Ok(Some(event)) = read_frame::<_, WorkerEvent>(&mut stdout) {
-                if sender.send(event).is_err() {
+            loop {
+                let item = match read_frame::<_, WorkerEvent>(&mut stdout) {
+                    Ok(Some(event)) => Ok(event),
+                    Ok(None) => break,
+                    Err(err) => Err(err),
+                };
+                let stop = item.is_err();
+                if sender.send(item).is_err() || stop {
                     break;
                 }
             }
@@ -85,10 +96,11 @@ impl WorkerProcess {
 
     /// Waits up to `timeout` for the next event.
     pub fn recv(&self, timeout: Duration) -> Result<WorkerEvent, ProcessError> {
-        self.events.recv_timeout(timeout).map_err(|err| match err {
+        let item = self.events.recv_timeout(timeout).map_err(|err| match err {
             RecvTimeoutError::Timeout => ProcessError::Timeout(timeout),
             RecvTimeoutError::Disconnected => ProcessError::Exited,
-        })
+        })?;
+        item.map_err(ProcessError::Garbled)
     }
 
     /// Returns the ID of the child process.

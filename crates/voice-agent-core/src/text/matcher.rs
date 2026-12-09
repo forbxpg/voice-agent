@@ -7,11 +7,13 @@ use super::morph::is_form_of;
 use super::token::{TokenKind, normalize, tokenize};
 
 /// Dictionary prepared for search: built once, applied to every phrase.
+#[derive(Debug)]
 pub struct Matcher {
     patterns: Vec<Pattern>,
 }
 
 /// One variant of one entry, ready for comparison.
+#[derive(Debug)]
 struct Pattern {
     /// Normalized words of the variant; never empty (`Matcher::new` skips empty ones).
     words: Vec<String>,
