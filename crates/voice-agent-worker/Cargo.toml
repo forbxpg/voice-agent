@@ -5,3 +5,6 @@ edition = "2024"
 
 [dependencies]
 voice-agent-proto = { path = "../voice-agent-proto" }
+
+[dev-dependencies]
+voice-agent-core = { path = "../voice-agent-core" }

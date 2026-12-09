@@ -40,7 +40,13 @@ impl Engine for FakeEngine {
     }
 
     fn transcribe(&mut self, samples: &[i16]) -> String {
-        format!("[{}] {} samples", self.model_id, samples.len())
+        match self.model_id.as_str() {
+            "crash" => std::process::abort(),
+            "hang" => loop {
+                std::thread::park();
+            },
+            _ => format!("[{}] {} samples", self.model_id, samples.len()),
+        }
     }
 }
 
