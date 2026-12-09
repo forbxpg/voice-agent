@@ -3,7 +3,14 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+use crate::frame::MAX_FRAME;
+
 pub const PROTOCOL_VERSION: u32 = 1;
+
+/// The most samples one [`WorkerRequest::Chunk`] may carry and still fit in a frame.
+///
+/// At 16 kHz this is about 8.7 minutes of audio.
+pub const MAX_CHUNK_SAMPLES: usize = (MAX_FRAME - 64) / 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelFamily {

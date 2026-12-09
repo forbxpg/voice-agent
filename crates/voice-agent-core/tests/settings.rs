@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use voice_agent_core::hotkey::enums::HotkeyTapMode;
+use voice_agent_core::hotkey::settings::MIN_HOLDING_THRESHOLD_MS;
 use voice_agent_core::settings::{Settings, SettingsError};
 use voice_agent_core::text::Entry;
 
@@ -122,4 +123,27 @@ fn fsm_config_takes_mode_and_threshold() {
     assert_eq!(config.mode, HotkeyTapMode::TapOnly);
     assert_eq!(config.holding_threshold, Duration::from_millis(450));
     assert!(!config.release_supported);
+}
+
+#[test]
+fn zero_threshold_is_raised_to_the_minimum() {
+    let mut settings = Settings::default();
+    settings.hotkey.holding_threshold_ms = 0;
+    assert_eq!(
+        settings.hotkey.fsm_config(true).holding_threshold,
+        Duration::from_millis(MIN_HOLDING_THRESHOLD_MS)
+    );
+}
+
+#[test]
+fn save_leaves_no_temporary_files() {
+    let dir = temp_dir("no-tmp-left");
+    let path = dir.join("settings.toml");
+    Settings::default().save(&path).unwrap();
+    Settings::default().save(&path).unwrap();
+    let names: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["settings.toml"]);
 }

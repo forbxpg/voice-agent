@@ -34,9 +34,11 @@ pub struct FakeEngine {
 
 impl Engine for FakeEngine {
     fn load(spec: &ModelSpec) -> Result<Self, String> {
-        Ok(Self {
-            model_id: spec.id.clone(),
-        })
+        let model_id = spec.id.clone();
+        if model_id == "missing" {
+            return Err("model not found".into());
+        }
+        Ok(Self { model_id })
     }
 
     fn transcribe(&mut self, samples: &[i16]) -> String {
@@ -45,6 +47,10 @@ impl Engine for FakeEngine {
             "hang" => loop {
                 std::thread::park();
             },
+            "noisy" => {
+                let _ = std::io::stdout().write_all(b"engine: warming up\n");
+                format!("[noisy] {} samples", samples.len())
+            }
             _ => format!("[{}] {} samples", self.model_id, samples.len()),
         }
     }

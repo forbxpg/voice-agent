@@ -8,5 +8,6 @@ mod message;
 
 pub use frame::{FrameError, MAX_FRAME, read_frame, write_frame};
 pub use message::{
-    ErrorCode, ModelFamily, ModelFile, ModelSpec, PROTOCOL_VERSION, WorkerEvent, WorkerRequest,
+    ErrorCode, MAX_CHUNK_SAMPLES, ModelFamily, ModelFile, ModelSpec, PROTOCOL_VERSION, WorkerEvent,
+    WorkerRequest,
 };
