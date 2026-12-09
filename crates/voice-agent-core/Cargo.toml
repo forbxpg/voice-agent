@@ -7,3 +7,4 @@ edition = "2024"
 serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true
+voice-agent-proto = { path = "../voice-agent-proto" }
