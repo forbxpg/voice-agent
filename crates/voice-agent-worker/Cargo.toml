@@ -1,0 +1,7 @@
+[package]
+name = "voice-agent-worker"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+voice-agent-proto = { path = "../voice-agent-proto" }

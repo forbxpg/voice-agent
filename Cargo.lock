@@ -192,6 +192,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "voice-agent-worker"
+version = "0.1.0"
+dependencies = [
+ "voice-agent-proto",
+]
+
+[[package]]
 name = "winnow"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
